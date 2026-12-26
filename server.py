@@ -226,7 +226,7 @@ def make_handler(db: RadarDB):
                     "property_type": "1-bed",
                     "total_score": 9.1,
                     "charm_score": 8.9,
-                    "important_reason": "Email de prueba de Hackney Radar",
+                    "important_reason": "Email de prueba de Julio Juan busca piso",
                     "pros": ["En pleno Lower Clapton (Hackney Core)", "1-Bedroom completo", "Techos altos y jardín"],
                     "cons": [],
                     "suggested_message": "Hi there, I'm Julio and would love to view this flat.",
@@ -302,7 +302,7 @@ def main() -> None:
     poller.start()
 
     server = ThreadingHTTPServer((args.host, args.port), make_handler(db))
-    print(f"🚀 Hackney Radar activo en http://{args.host}:{args.port}")
+    print(f"🚀 Julio Juan busca piso activo en http://{args.host}:{args.port}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:

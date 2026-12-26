@@ -36,20 +36,20 @@ function initMap() {
 
   if (typeof L !== "undefined") {
     state.map = L.map("radarMap", { zoomControl: true }).setView([state.anchor.lat, state.anchor.lon], 12);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
       attribution: "&copy; OpenStreetMap &copy; CARTO",
       maxZoom: 18,
     }).addTo(state.map);
 
-    // Draw Hackney Core + Ring 1 + Ring 2 concentric circles
+    // Draw Hackney Core + Ring 1 + Ring 2 concentric circles (Blonde palette)
     L.circle([state.anchor.lat, state.anchor.lon], {
-      radius: 2300, color: "#34d399", weight: 1.5, fillColor: "#34d399", fillOpacity: 0.08,
+      radius: 2300, color: "#5a7846", weight: 1.5, fillColor: "#5a7846", fillOpacity: 0.12,
     }).addTo(state.map);
     L.circle([state.anchor.lat, state.anchor.lon], {
-      radius: 4300, color: "#f59e0b", weight: 1.2, dashArray: "5 5", fillColor: "#f59e0b", fillOpacity: 0.04,
+      radius: 4300, color: "#b4784d", weight: 1.2, dashArray: "5 5", fillColor: "#b4784d", fillOpacity: 0.06,
     }).addTo(state.map);
     L.circle([state.anchor.lat, state.anchor.lon], {
-      radius: 6800, color: "#60a5fa", weight: 1.1, dashArray: "4 6", fillOpacity: 0.02,
+      radius: 6800, color: "#586e7d", weight: 1.1, dashArray: "4 6", fillOpacity: 0.03,
     }).addTo(state.map);
 
     state.markersLayer = L.layerGroup().addTo(state.map);
@@ -62,7 +62,7 @@ function renderFallbackSvgMap(listings) {
   const container = $("radarMap");
   if (!container) return;
   const w = 520, h = 290, cx = w / 2, cy = h / 2;
-  const colors = { 0: "#34d399", 1: "#f59e0b", 2: "#60a5fa" };
+  const colors = { 0: "#5a7846", 1: "#b4784d", 2: "#586e7d" };
   let dots = "";
   for (const item of listings) {
     if (!item.lat || !item.lon) continue;
@@ -70,15 +70,15 @@ function renderFallbackSvgMap(listings) {
     const dy = -(item.lat - state.anchor.lat) * 2900;
     const x = Math.max(16, Math.min(w - 16, cx + dx));
     const y = Math.max(16, Math.min(h - 16, cy + dy));
-    const col = colors[item.ring] || "#9ca3af";
-    dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${item.is_important ? 7 : 5}" fill="${col}" stroke="#0c0e12" stroke-width="1.5"><title>${escapeHtml(item.title)} (£${item.price_pcm || "?"})</title></circle>`;
+    const col = colors[item.ring] || "#66635b";
+    dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${item.is_important ? 7 : 5}" fill="${col}" stroke="#0e0e0e" stroke-width="1.2"><title>${escapeHtml(item.title)} (£${item.price_pcm || "?"})</title></circle>`;
   }
   container.innerHTML = `
-    <svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" style="background:#0f141d;">
-      <circle cx="${cx}" cy="${cy}" r="120" fill="none" stroke="#60a5fa" stroke-opacity="0.35" stroke-dasharray="4 4"/>
-      <circle cx="${cx}" cy="${cy}" r="76" fill="none" stroke="#f59e0b" stroke-opacity="0.45" stroke-dasharray="4 4"/>
-      <circle cx="${cx}" cy="${cy}" r="42" fill="#34d399" fill-opacity="0.1" stroke="#34d399" stroke-opacity="0.7"/>
-      <text x="${cx}" y="${cy + 3}" text-anchor="middle" fill="#34d399" font-size="10" font-weight="700">HACKNEY</text>
+    <svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" style="background:#f1ecdc;">
+      <circle cx="${cx}" cy="${cy}" r="120" fill="none" stroke="#586e7d" stroke-opacity="0.55" stroke-dasharray="4 4"/>
+      <circle cx="${cx}" cy="${cy}" r="76" fill="none" stroke="#b4784d" stroke-opacity="0.65" stroke-dasharray="4 4"/>
+      <circle cx="${cx}" cy="${cy}" r="42" fill="#5a7846" fill-opacity="0.16" stroke="#5a7846" stroke-opacity="0.9"/>
+      <text x="${cx}" y="${cy + 3}" text-anchor="middle" fill="#5a7846" font-size="10" font-weight="800" font-style="italic">hackney</text>
       ${dots}
     </svg>`;
 }
@@ -89,15 +89,15 @@ function updateMapMarkers(listings) {
     return;
   }
   state.markersLayer.clearLayers();
-  const colors = { 0: "#34d399", 1: "#f59e0b", 2: "#60a5fa" };
+  const colors = { 0: "#5a7846", 1: "#b4784d", 2: "#586e7d" };
   for (const item of listings) {
     if (!item.lat || !item.lon) continue;
-    const color = colors[item.ring] || "#9ca3af";
+    const color = colors[item.ring] || "#66635b";
     const marker = L.circleMarker([item.lat, item.lon], {
       radius: item.is_important ? 9 : 6.5,
       fillColor: color,
-      color: item.is_important ? "#ffffff" : "#0c0e12",
-      weight: item.is_important ? 2 : 1.5,
+      color: "#0e0e0e",
+      weight: item.is_important ? 2 : 1.2,
       fillOpacity: 0.92,
     });
     const price = item.price_pcm ? `£${item.price_pcm.toLocaleString()}/mes` : "£?";
@@ -187,17 +187,17 @@ function renderListings(listings) {
           <div class="subscore-item">
             Hackney
             <strong>${item.location_score}/10</strong>
-            <div class="bar"><div class="bar-fill" style="width:${item.location_score * 10}%;background:#34d399;"></div></div>
+            <div class="bar"><div class="bar-fill" style="width:${item.location_score * 10}%;background:#5a7846;"></div></div>
           </div>
           <div class="subscore-item">
             Encanto
             <strong>${item.charm_score}/10</strong>
-            <div class="bar"><div class="bar-fill" style="width:${item.charm_score * 10}%;background:#c084fc;"></div></div>
+            <div class="bar"><div class="bar-fill" style="width:${item.charm_score * 10}%;background:#586e7d;"></div></div>
           </div>
           <div class="subscore-item">
             Valor / Tipo
             <strong>${item.value_score}/10</strong>
-            <div class="bar"><div class="bar-fill" style="width:${item.value_score * 10}%;background:#f59e0b;"></div></div>
+            <div class="bar"><div class="bar-fill" style="width:${item.value_score * 10}%;background:#b4784d;"></div></div>
           </div>
         </div>
 

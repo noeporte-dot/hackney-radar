@@ -205,13 +205,13 @@ def get_portal_search_links(max_rent: int = 1450) -> list:
             "portal": "OpenRent",
             "tag": "Prioridad #1 (Particulares)",
             "description": "Trato directo con propietarios en Hackney + anillo (radio 4 millas, hasta £" + str(max_rent) + ", sin house shares).",
-            "url": f"https://www.openrent.co.uk/properties-to-rent/hackney-greater-london?term=Hackney,%20Greater%20London&area=4&prices_max={max_rent}&bedrooms_min=0&bedrooms_max=1&isLive=true&acceptHouseShares=false",
+            "url": f"https://www.openrent.co.uk/properties-to-rent/hackney-london?term=Hackney,%20London&area=4&prices_max={max_rent}&bedrooms_min=0&bedrooms_max=1&isLive=true&acceptHouseShares=false",
         },
         {
             "portal": "Rightmove",
             "tag": "Mayor volumen",
             "description": "Hackney + 3 millas (incluye Anillo 1 y 2), 1-bed & studios, solo propiedades completas.",
-            "url": f"https://www.rightmove.co.uk/property-to-rent/find.html?searchLocation=Hackney%2C+East+London&useLocationIdentifier=true&locationIdentifier=REGION%5E93953&radius=3.0&maxPrice={max_rent}&maxBedrooms=1&propertyTypes=flat&dontShow=houseShare%2Cretirement%2Cstudent&sortType=6",
+            "url": f"https://www.rightmove.co.uk/property-to-rent/find.html?searchLocation=Hackney&useLocationIdentifier=true&locationIdentifier=REGION%5E61225&radius=3.0&maxPrice={max_rent}&maxBedrooms=1&propertyTypes=flat&dontShow=houseShare%2Cretirement%2Cstudent&sortType=6",
         },
         {
             "portal": "Zoopla",

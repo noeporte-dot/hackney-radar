@@ -36,8 +36,8 @@ function initMap() {
 
   if (typeof L !== "undefined") {
     state.map = L.map("radarMap", { zoomControl: true }).setView([state.anchor.lat, state.anchor.lon], 12);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-      attribution: "&copy; OpenStreetMap &copy; CARTO",
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
       maxZoom: 18,
     }).addTo(state.map);
 

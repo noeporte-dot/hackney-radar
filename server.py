@@ -290,12 +290,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Hackney Radar Web Server")
     parser.add_argument("--host", default=default_host)
     parser.add_argument("--port", type=int, default=default_port)
-    parser.add_argument("--no-demo", action="store_true", help="Do not seed demo listings on empty DB")
+    parser.add_argument("--with-demo", action="store_true", help="Seed fictional demo listings on empty DB")
     args = parser.parse_args()
 
     load_dotenv(os.path.join(ROOT_DIR, ".env"))
     db = RadarDB()
-    if not args.no_demo:
+    if args.with_demo:
         db.seed_demo_if_empty()
 
     poller = BackgroundPoller(db)

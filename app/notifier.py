@@ -37,7 +37,7 @@ def render_alert_html(listing: dict) -> str:
     return f"""
     <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;background:#0f1115;color:#f3f4f6;padding:24px;border-radius:14px;">
       <div style="font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#f59e0b;font-weight:700;margin-bottom:6px;">
-        HACKNEY RADAR · ALERTA IMPORTANTE
+        JULIO JUAN BUSCA PISO · ALERTA IMPORTANTE
       </div>
       <h2 style="margin:0 0 8px 0;font-size:20px;line-height:1.3;color:#ffffff;">{title}</h2>
       <div style="color:#9ca3af;font-size:14px;margin-bottom:14px;">
@@ -97,15 +97,15 @@ def send_important_email(listing: dict, settings: Dict) -> Tuple[bool, str]:
 
     price = listing.get("price_pcm")
     price_tag = f"£{price:,}" if price else "£?"
-    subject = f"🔥 [{listing.get('total_score')}/10] {listing.get('property_type', '').upper()} en {listing.get('area')} ({price_tag}) — Hackney Radar"
+    subject = f"🔥 [{listing.get('total_score')}/10] {listing.get('property_type', '').upper()} en {listing.get('area')} ({price_tag}) — Julio Juan busca piso"
 
     msg = MIMEMultipart("alternative")
     msg["Subject"] = subject
-    msg["From"] = f"Hackney Radar <{smtp_user}>"
+    msg["From"] = f"Julio Juan busca piso <{smtp_user}>"
     msg["To"] = recipient
 
     plain = (
-        f"ALERTA IMPORTANTE — Hackney Radar\n"
+        f"ALERTA IMPORTANTE — Julio Juan busca piso\n"
         f"{listing.get('title')}\n"
         f"Zona: {listing.get('area')} ({listing.get('ring_label')})\n"
         f"Precio: {price_tag}/mes | Score: {listing.get('total_score')}/10 | Encanto: {listing.get('charm_score')}/10\n"

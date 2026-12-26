@@ -253,6 +253,9 @@ body {
   background: #eceae4;
   border: 1px solid var(--border);
 }
+.map-box .leaflet-tile-pane {
+  filter: grayscale(0.55) sepia(0.18) contrast(0.94) brightness(1.03);
+}
 
 .filter-group { margin-bottom: 15px; }
 .filter-group:last-child { margin-bottom: 0; }

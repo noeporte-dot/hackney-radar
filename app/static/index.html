@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hackney Radar · Buscador de Pisos con Encanto para Julio</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>Hackney Radar</h1>
+        <p class="subtitle">Solo alquiler ≤ £1,400 (negociable £1,500) · 1-Bed & Studios con encanto · Hackney + Anillos 1 y 2</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-secondary" id="btnSync" title="Revisar buzón IMAP de alertas ahora">↻ Sincronizar</button>
+      <button class="btn btn-primary" id="btnAddModal">+ Analizar / Pegar Piso</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Demo Banner -->
+    <div id="demoBanner" class="demo-banner hidden">
+      <div>
+        <strong>Modo demostración activo:</strong> estás viendo ejemplos realistas para probar el ranking, el mapa de anillos y el filtro anti-basura.
+      </div>
+      <button class="btn btn-ghost btn-sm" id="btnClearDemo">Limpiar ejemplos demo</button>
+    </div>
+
+    <!-- KPI Strip -->
+    <section class="kpi-grid" id="kpiGrid">
+      <div class="kpi-card">
+        <span class="kpi-label">Pisos válidos</span>
+        <strong class="kpi-value" id="statActive">0</strong>
+      </div>
+      <div class="kpi-card kpi-important">
+        <span class="kpi-label">🔥 Importantes (Email)</span>
+        <strong class="kpi-value" id="statImportant">0</strong>
+      </div>
+      <div class="kpi-card kpi-ring0">
+        <span class="kpi-label">Hackney Core</span>
+        <strong class="kpi-value" id="statRing0">0</strong>
+      </div>
+      <div class="kpi-card kpi-ring1">
+        <span class="kpi-label">Anillo 1</span>
+        <strong class="kpi-value" id="statRing1">0</strong>
+      </div>
+      <div class="kpi-card kpi-ring2">
+        <span class="kpi-label">Anillo 2</span>
+        <strong class="kpi-value" id="statRing2">0</strong>
+      </div>
+      <div class="kpi-card kpi-muted">
+        <span class="kpi-label">🚫 Basura filtrada</span>
+        <strong class="kpi-value" id="statRejected">0</strong>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" id="mainTabs">
+      <button class="tab active" data-tab="radar">Radar Activo</button>
+      <button class="tab" data-tab="important">🔥 Solo Importantes</button>
+      <button class="tab" data-tab="saved">⭐ Favoritos y Visitas</button>
+      <button class="tab" data-tab="rejected">🚫 Descartados por Filtro</button>
+      <button class="tab" data-tab="portals">🔗 Portales (Alertas 3 min)</button>
+      <button class="tab" data-tab="settings">⚙️ Email y Automatización</button>
+    </nav>
+
+    <!-- RADAR / LISTINGS VIEW -->
+    <section id="viewListings">
+      <!-- Map + Filter Bar -->
+      <div class="radar-layout">
+        <div class="map-panel">
+          <div class="panel-header">
+            <span>Mapa de Anillos (prioridad Hackney Core)</span>
+            <div class="legend">
+              <span class="leg-item"><i class="dot dot-r0"></i>Hackney Core</span>
+              <span class="leg-item"><i class="dot dot-r1"></i>Anillo 1</span>
+              <span class="leg-item"><i class="dot dot-r2"></i>Anillo 2</span>
+            </div>
+          </div>
+          <div id="radarMap" class="map-box"></div>
+        </div>
+
+        <div class="filters-panel">
+          <div class="filter-group">
+            <label>Anillo geográfico</label>
+            <div class="pill-row" id="filterRing">
+              <button class="pill active" data-val="all">Todos</button>
+              <button class="pill" data-val="0">Hackney Core</button>
+              <button class="pill" data-val="1">Anillo 1</button>
+              <button class="pill" data-val="2">Anillo 2</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label>Tipología</label>
+            <div class="pill-row" id="filterType">
+              <button class="pill active" data-val="all">1-Bed + Studio</button>
+              <button class="pill" data-val="1-bed">Solo 1-Bed</button>
+              <button class="pill" data-val="studio">Solo Studio</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label>Techo alquiler (solo renta)</label>
+            <div class="pill-row" id="filterPrice">
+              <button class="pill active" data-val="1500">Hasta £1,500 (negociable)</button>
+              <button class="pill" data-val="1400">Estricto ≤ £1,400</button>
+              <button class="pill" data-val="1300">Chollos ≤ £1,300</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label>Ordenar por</label>
+            <select id="filterSort" class="select-input">
+              <option value="score">Mejor Score Global (Hackney + Encanto + Valor)</option>
+              <option value="hackney">Más cerca de Hackney primero</option>
+              <option value="charm">Mayor Factor Encanto</option>
+              <option value="price">Más barato primero</option>
+              <option value="newest">Más recientes</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="listingsContainer" class="cards-grid"></div>
+    </section>
+
+    <!-- PORTALS SETUP VIEW -->
+    <section id="viewPortals" class="hidden">
+      <div class="info-card">
+        <h2>Activar alertas instantáneas en 3 minutos (cero bloqueos)</h2>
+        <p class="muted">
+          Los portales británicos bloquean el scraping directo, pero envían <strong>emails instantáneos</strong> en cuanto sale un piso.
+          Abre estos 5 enlaces pre-configurados (Hackney + Anillos 1 y 2, solo propiedades completas, hasta £1,450/mes) y activa
+          <strong>Instant Email Alerts</strong> apuntando al correo que conectes en la pestaña <em>Email y Automatización</em>.
+        </p>
+        <div id="portalsGrid" class="portals-grid"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS VIEW -->
+    <section id="viewSettings" class="hidden">
+      <div class="settings-grid">
+        <form id="settingsForm" class="info-card">
+          <h2>Alertas por Email (solo si es importante)</h2>
+          <p class="muted">
+            Julio solo recibirá un correo cuando aparezca una joya (Score ≥ umbral, 1-Bed en Hackney Core ≤ £1,400 o Encanto ≥ 8.2 cerca de Hackney).
+          </p>
+
+          <div class="form-row-check">
+            <input type="checkbox" id="setEmailEnabled" />
+            <label for="setEmailEnabled">Activar envío automático de emails para pisos importantes</label>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label>Email de Julio (destino)</label>
+              <input type="email" id="setRecipient" placeholder="julio@ejemplo.com" />
+            </div>
+            <div class="field">
+              <label>Umbral de Score "Importante"</label>
+              <input type="number" step="0.1" min="6" max="10" id="setThreshold" value="8.5" />
+            </div>
+            <div class="field">
+              <label>SMTP Host</label>
+              <input type="text" id="setSmtpHost" value="smtp.gmail.com" />
+            </div>
+            <div class="field">
+              <label>SMTP Puerto</label>
+              <input type="number" id="setSmtpPort" value="587" />
+            </div>
+            <div class="field">
+              <label>Usuario SMTP (tu Gmail)</label>
+              <input type="email" id="setSmtpUser" placeholder="hackneyradar@gmail.com" />
+            </div>
+            <div class="field">
+              <label>Contraseña de aplicación SMTP</label>
+              <input type="password" id="setSmtpPass" placeholder="App Password de 16 letras" />
+            </div>
+          </div>
+
+          <hr class="divider" />
+
+          <h2>Ingesta automática por IMAP (leer alertas de portales)</h2>
+          <p class="muted">
+            El motor revisa cada pocos minutos los correos nuevos de Rightmove, Zoopla, OpenRent, OnTheMarket y SpareRoom, los puntúa y guarda automáticamente.
+          </p>
+
+          <div class="form-row-check">
+            <input type="checkbox" id="setImapEnabled" />
+            <label for="setImapEnabled">Activar lectura automática IMAP en segundo plano</label>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label>IMAP Host</label>
+              <input type="text" id="setImapHost" value="imap.gmail.com" />
+            </div>
+            <div class="field">
+              <label>Carpeta / Etiqueta</label>
+              <input type="text" id="setImapFolder" value="INBOX" />
+            </div>
+            <div class="field">
+              <label>Usuario IMAP</label>
+              <input type="email" id="setImapUser" placeholder="hackneyradar@gmail.com" />
+            </div>
+            <div class="field">
+              <label>Contraseña de aplicación IMAP</label>
+              <input type="password" id="setImapPass" placeholder="App Password de 16 letras" />
+            </div>
+            <div class="field">
+              <label>Frecuencia de chequeo (minutos)</label>
+              <input type="number" min="1" max="60" id="setPollMins" value="5" />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Guardar configuración</button>
+            <button type="button" class="btn btn-secondary" id="btnTestEmail">Enviar email de prueba</button>
+          </div>
+        </form>
+
+        <div class="info-card">
+          <h3>¿Cómo funciona la regla de "Importante"?</h3>
+          <ul class="clean-list">
+            <li>🔥 <strong>Score Global ≥ 8.5/10</strong> (ponderado: 38% Hackney, 34% Encanto, 28% Valor/1-Bed).</li>
+            <li>🏡 <strong>1-Bed en Hackney Core ≤ £1,400</strong> con encanto real (≥ 7.2).</li>
+            <li>✨ <strong>Encanto excepcional (≥ 8.5)</strong> en Hackney Core o Anillo 1 dentro de £1,400.</li>
+            <li>🚫 <strong>Cero ruido:</strong> descarta automáticamente <em>house shares</em>, habitaciones, <em>short lets</em>, <em>student only</em>, precios &gt; £1,500 y zonas fuera del Anillo 2.</li>
+          </ul>
+          <hr class="divider" />
+          <h3>Truco rápido para Gmail</h3>
+          <p class="muted">
+            Crea una cuenta Gmail gratuita solo para la búsqueda (ej. <code>julio.hackney@gmail.com</code>), activa la verificación en 2 pasos y genera una <strong>Contraseña de aplicación</strong>. Úsala tanto en IMAP como en SMTP.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Add / Paste Listing -->
+  <div id="addModal" class="modal hidden">
+    <div class="modal-backdrop" id="closeModalBackdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Analizar nuevo piso o alerta</h2>
+        <button class="icon-btn" id="closeModalBtn">✕</button>
+      </div>
+      <div class="modal-tabs">
+        <button class="pill active" id="tabPasteMode">Pegar alerta / anuncio</button>
+        <button class="pill" id="tabManualMode">Formulario manual</button>
+      </div>
+
+      <form id="pasteForm">
+        <div class="field">
+          <label>Asunto o título (opcional)</label>
+          <input type="text" id="pasteSubject" placeholder="Ej. New 1 bed flat to rent in Lower Clapton E5" />
+        </div>
+        <div class="field">
+          <label>Pega el texto completo del anuncio o correo de Rightmove / OpenRent / Zoopla</label>
+          <textarea id="pasteRaw" rows="7" placeholder="Pega aquí la descripción, precio (£1,350 pcm o £315 pw), código postal y enlace... El motor extraerá todo, calculará el encanto y el anillo de Hackney."></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Analizar y puntuar ahora</button>
+        </div>
+      </form>
+
+      <form id="manualForm" class="hidden">
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Título</label>
+            <input type="text" id="manTitle" required placeholder="Ej. Bright 1-Bed Victorian Flat with Garden" />
+          </div>
+          <div class="field">
+            <label>Portal</label>
+            <select id="manPortal" class="select-input">
+              <option>OpenRent</option>
+              <option>Rightmove</option>
+              <option>Zoopla</option>
+              <option>OnTheMarket</option>
+              <option>SpareRoom</option>
+              <option>Manual</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Precio (£/mes o £/semana)</label>
+            <input type="number" id="manPrice" required placeholder="1375" />
+          </div>
+          <div class="field">
+            <label>Tipología</label>
+            <select id="manType" class="select-input">
+              <option value="1-bed">1-Bedroom</option>
+              <option value="studio">Studio</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Barrio</label>
+            <input type="text" id="manArea" placeholder="Ej. Stoke Newington, Leyton, Clapton..." />
+          </div>
+          <div class="field">
+            <label>Postcode</label>
+            <input type="text" id="manPostcode" placeholder="Ej. E8, E5, N16, E10, E17" />
+          </div>
+        </div>
+        <div class="field">
+          <label>URL del anuncio</label>
+          <input type="url" id="manUrl" placeholder="https://www.openrent.co.uk/..." />
+        </div>
+        <div class="field">
+          <label>Descripción (clave para detectar el encanto)</label>
+          <textarea id="manDesc" rows="4" placeholder="Victorian conversion, high ceilings, wooden floors, sash windows, garden..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Guardar y puntuar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -138,8 +138,8 @@ function renderListings(listings) {
   if (!listings.length) {
     container.innerHTML = `
       <div class="empty-state">
-        <h3>No hay pisos con estos filtros</h3>
-        <p>Prueba a ampliar el anillo o el techo de precio, o pulsa <strong>+ Analizar / Pegar Piso</strong> para evaluar una alerta real.</p>
+        <h3>Sin pisos activos todavía (0 datos falsos)</h3>
+        <p>Hemos limpiado los ejemplos demo para que solo veas pisos reales. Activa las <strong>Alertas de los 5 portales</strong> en la pestaña <strong>🔗 Portales</strong> + tu correo en <strong>⚙️ Email y Automatización</strong>, o pulsa <strong>+ Analizar / Pegar Piso</strong> para añadir un anuncio real ahora mismo.</p>
       </div>`;
     updateMapMarkers([]);
     return;

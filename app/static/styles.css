@@ -346,6 +346,25 @@ textarea { resize: vertical; }
   border-color: var(--red);
 }
 
+.card-photo-wrap {
+  display: block;
+  margin: -20px -20px 2px -20px;
+  border-bottom: 1.5px solid var(--border);
+  overflow: hidden;
+  background: var(--surface-2);
+  aspect-ratio: 16 / 10;
+}
+.card-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.25s ease;
+}
+.card:hover .card-photo {
+  transform: scale(1.03);
+}
+
 .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .badges { display: flex; flex-wrap: wrap; gap: 5px; }
 .badge {

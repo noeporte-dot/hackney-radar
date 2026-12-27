@@ -236,6 +236,7 @@ class RadarDB:
         status: Optional[str] = None,
         max_price: Optional[int] = None,
         only_important: bool = False,
+        only_wood_floor: bool = False,
         sort_by: str = "score",
     ) -> List[dict]:
         clauses = []
@@ -260,6 +261,12 @@ class RadarDB:
             params.append(max_price)
         if only_important:
             clauses.append("is_important = 1")
+        if only_wood_floor:
+            clauses.append(
+                "(LOWER(tags_json) LIKE '%madera%' OR LOWER(description) LIKE '%wood%' "
+                "OR LOWER(description) LIKE '%parquet%' OR LOWER(description) LIKE '%floorboard%' "
+                "OR LOWER(description) LIKE '%oak floor%' OR LOWER(title) LIKE '%wood%')"
+            )
 
         where_sql = ("WHERE " + " AND ".join(clauses)) if clauses else ""
         order_map = {

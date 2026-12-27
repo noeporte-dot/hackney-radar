@@ -28,7 +28,7 @@ CHARM_POSITIVES: List[Tuple[str, float, str]] = [
     (r"\b(victorian|edwardian|georgian|period\s+conversion|period\s+property|period\s+features|character\s+property)\b", 1.8, "Conversión de época / carácter"),
     (r"\b(high\s+ceilings?|tall\s+ceilings?|soaring\s+ceilings?|vaulted\s+ceiling)\b", 1.2, "Techos altos"),
     (r"\b(bay\s+window|sash\s+windows?|large\s+windows?|floor-?to-?ceiling\s+windows?|dual\s+aspect)\b", 1.1, "Ventanales / mucha luz"),
-    (r"\b(wooden\s+floors?|wood\s+flooring|hardwood|parquet|original\s+floorboards|oak\s+flooring)\b", 0.9, "Suelo de madera / parqué"),
+    (r"\b(wooden\s+floors?|wood\s+flooring|hardwood|parquet|original\s+floorboards?|floorboards?|oak\s+flooring|engineered\s+wood|suelo\s+de\s+madera|parqu[eé])\b", 0.9, "Suelo de madera / parqué"),
     (r"\b(exposed\s+brick|warehouse\s+conversion|loft\s+style|industrial\s+style|mezzanine)\b", 1.5, "Estilo loft / ladrillo visto"),
     (r"\b(private\s+garden|own\s+garden|garden\s+flat|rear\s+garden|courtyard\s+garden|patio\s+garden)\b", 1.5, "Jardín privado / patio"),
     (r"\b(communal\s+garden|shared\s+garden|balcony|juliet\s+balcony|roof\s+terrace|terrace)\b", 0.9, "Balcón / terraza / jardín"),

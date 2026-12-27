@@ -84,6 +84,33 @@ body::before {
   text-transform: lowercase;
   line-height: 0.98;
   color: var(--ink);
+  display: flex;
+  align-items: baseline;
+  gap: 0.22em;
+  flex-wrap: wrap;
+}
+
+/* Iconic Frank Ocean "blond" cover wordmark treatment */
+.topbar h1 .word-blond {
+  display: inline-block;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-style: normal;
+  font-size: 1.12em;
+  letter-spacing: -0.072em;
+  line-height: 0.88;
+  color: #10100e;
+  transform: skewX(-12deg) scaleY(1.06);
+  transform-origin: left bottom;
+  padding-right: 0.08em;
+  text-shadow: 0.4px 0 0 #10100e, -0.2px 0 0 rgba(16, 16, 14, 0.45);
+}
+
+.topbar h1 .word-rest {
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: -0.042em;
+  color: var(--ink);
 }
 
 .subtitle {

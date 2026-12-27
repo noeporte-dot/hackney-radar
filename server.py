@@ -23,6 +23,7 @@ if ROOT_DIR not in sys.path:
 from app.db import RadarDB
 from app.geo import HACKNEY_ANCHOR, get_portal_search_links
 from app.ingest import ingest_candidates, parse_alert_blob, sync_imap_alerts
+from app.live_fetch import fetch_all_live_listings
 from app.notifier import render_alert_html, send_important_email
 
 STATIC_DIR = os.path.join(ROOT_DIR, "app", "static")
@@ -40,14 +41,56 @@ def load_dotenv(path: str) -> None:
             os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 
+def run_full_sync(db: RadarDB) -> dict:
+    """Pull REAL live listings from Rightmove + OnTheMarket, and also check IMAP if enabled."""
+    live = fetch_all_live_listings()
+    live_res = ingest_candidates(db, live["candidates"], source="live")
+
+    imap_msg = ""
+    settings = db.get_settings()
+    if settings.get("imap_enabled") and settings.get("imap_user") and settings.get("imap_password"):
+        imap_res = sync_imap_alerts(db)
+        imap_msg = f" · IMAP: {imap_res.get('message', '')}"
+
+    err_msg = f" · Avisos: {'; '.join(live['errors'])}" if live["errors"] else ""
+    summary = (
+        f"Búsqueda en vivo completada — Rightmove ({live['rightmove_count']}) + "
+        f"OnTheMarket ({live['onthemarket_count']}): {live_res['added']} nuevos "
+        f"({live_res['important_found']} importantes){imap_msg}{err_msg}"
+    )
+    return {
+        "ok": True,
+        "rightmove": live["rightmove_count"],
+        "onthemarket": live["onthemarket_count"],
+        "checked": live_res["checked"],
+        "added": live_res["added"],
+        "important_found": live_res["important_found"],
+        "errors": live["errors"],
+        "message": summary,
+    }
+
+
 class BackgroundPoller(threading.Thread):
     def __init__(self, db: RadarDB):
         super().__init__(daemon=True)
         self.db = db
         self.stop_event = threading.Event()
+        self._last_live_ts = 0.0
 
     def run(self) -> None:
+        # Initial live fetch shortly after startup so server passes healthcheck immediately
+        time.sleep(2)
         while not self.stop_event.is_set():
+            now = time.time()
+            stats = self.db.get_stats()
+            # Run live portal sync on empty DB or every 30 minutes
+            if stats["active"] == 0 or (now - self._last_live_ts) >= 1800:
+                try:
+                    run_full_sync(self.db)
+                    self._last_live_ts = time.time()
+                except Exception:
+                    pass
+
             settings = self.db.get_settings()
             interval = max(1, int(settings.get("poll_interval_minutes", 5)))
             if settings.get("imap_enabled") and settings.get("imap_user") and settings.get("imap_password"):
@@ -197,7 +240,7 @@ def make_handler(db: RadarDB):
                 return
 
             if path == "/api/sync":
-                res = sync_imap_alerts(db)
+                res = run_full_sync(db)
                 self._send_json(res)
                 return
 

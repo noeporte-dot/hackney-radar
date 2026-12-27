@@ -202,6 +202,12 @@ class RadarDB:
         with self._connect() as conn:
             existing = conn.execute("SELECT * FROM listings WHERE fingerprint = ?", (fp,)).fetchone()
             if existing:
+                # Enrich existing listing description if the new fetch includes floor area that was missing
+                old_desc = existing["description"] or ""
+                new_desc = raw.get("description") or ""
+                if len(new_desc) > len(old_desc) and ("sq ft" in new_desc.lower() or "sq m" in new_desc.lower() or "m²" in new_desc.lower()):
+                    conn.execute("UPDATE listings SET description = ?, updated_at = ? WHERE id = ?", (new_desc, now, existing["id"]))
+                    existing = conn.execute("SELECT * FROM listings WHERE id = ?", (existing["id"],)).fetchone()
                 return {"created": False, "listing": self._row_to_dict(existing)}
 
             cur = conn.execute(

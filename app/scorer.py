@@ -95,6 +95,38 @@ def detect_property_type(prop_type: str, title: str, description: str) -> str:
     return "1-bed" if "flat" in combined or "apartment" in combined else "studio"
 
 
+def extract_area_sqm(text: str) -> Optional[float]:
+    """
+    Extract real floor area in square metres (m²) from listing text/features.
+    Converts UK sq ft -> m² (× 0.092903). Returns None if not stated (never invents).
+    """
+    if not text:
+        return None
+    # Prefer explicit square metres first
+    m_sqm = re.search(
+        r"\b([1-9][0-9]{1,2}(?:[.,][0-9]{1,2})?)\s*(?:m2|m²|sq\.?\s*m(?:et(?:re|er)s?)?|square\s*met(?:re|er)s?)\b",
+        text,
+        re.IGNORECASE,
+    )
+    if m_sqm:
+        val = float(m_sqm.group(1).replace(",", "."))
+        if 12.0 <= val <= 250.0:
+            return round(val, 1)
+
+    # Otherwise convert sq ft -> m²
+    m_sqft = re.search(
+        r"\b([1-9][0-9]{2,3}(?:,[0-9]{3})?(?:\.[0-9]{1,2})?)\s*(?:sq\.?\s*ft\.?|sqft|square\s*feet|square\s*foot)\b",
+        text,
+        re.IGNORECASE,
+    )
+    if m_sqft:
+        sqft = float(m_sqft.group(1).replace(",", ""))
+        sqm = round(sqft * 0.092903, 1)
+        if 12.0 <= sqm <= 250.0:
+            return sqm
+    return None
+
+
 def detect_bills_included(text: str) -> bool:
     return bool(re.search(r"\b(all\s+bills\s+included|bills\s+included|inclusive\s+of\s+bills|including\s+bills|utility\s+bills\s+included)\b", text, re.I))
 

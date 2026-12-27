@@ -3,6 +3,7 @@ const state = {
   ring: "all",
   propertyType: "all",
   maxPrice: "1500",
+  woodFloor: "0",
   sort: "score",
   listings: [],
   anchor: { lat: 51.545, lon: -0.0565 },
@@ -239,6 +240,7 @@ async function loadListings() {
     if (state.ring !== "all") params.set("ring", state.ring);
     if (state.propertyType !== "all") params.set("property_type", state.propertyType);
     if (state.maxPrice) params.set("max_price", state.maxPrice);
+    if (state.woodFloor === "1") params.set("wood_floor", "1");
   }
 
   try {
@@ -353,6 +355,7 @@ function bindEvents() {
   bindPills("filterRing", "ring");
   bindPills("filterType", "propertyType");
   bindPills("filterPrice", "maxPrice");
+  bindPills("filterWood", "woodFloor");
 
   $("filterSort").addEventListener("change", (e) => {
     state.sort = e.target.value;

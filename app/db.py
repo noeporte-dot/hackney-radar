@@ -93,6 +93,10 @@ class RadarDB:
                     pros_json TEXT DEFAULT '[]',
                     cons_json TEXT DEFAULT '[]',
                     tags_json TEXT DEFAULT '[]',
+                    has_wood_floor INTEGER DEFAULT 0,
+                    wood_confidence INTEGER DEFAULT 0,
+                    wood_source TEXT DEFAULT '',
+                    photo_analyzed INTEGER DEFAULT 0,
                     summary TEXT DEFAULT '',
                     suggested_message TEXT DEFAULT '',
                     status TEXT DEFAULT 'new',
@@ -103,6 +107,18 @@ class RadarDB:
                 )
                 """
             )
+            # Safe migration for existing databases
+            existing_cols = {
+                row["name"] for row in conn.execute("PRAGMA table_info(listings)").fetchall()
+            }
+            for col_name, col_def in [
+                ("has_wood_floor", "INTEGER DEFAULT 0"),
+                ("wood_confidence", "INTEGER DEFAULT 0"),
+                ("wood_source", "TEXT DEFAULT ''"),
+                ("photo_analyzed", "INTEGER DEFAULT 0"),
+            ]:
+                if col_name not in existing_cols:
+                    conn.execute(f"ALTER TABLE listings ADD COLUMN {col_name} {col_def}")
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS settings (
@@ -165,7 +181,7 @@ class RadarDB:
         d["pros"] = json.loads(d.pop("pros_json", "[]") or "[]")
         d["cons"] = json.loads(d.pop("cons_json", "[]") or "[]")
         d["tags"] = json.loads(d.pop("tags_json", "[]") or "[]")
-        for bkey in ("was_weekly", "negotiable", "bills_included", "is_rejected", "is_important", "email_sent", "is_demo"):
+        for bkey in ("was_weekly", "negotiable", "bills_included", "is_rejected", "is_important", "email_sent", "is_demo", "has_wood_floor", "photo_analyzed"):
             d[bkey] = bool(d.get(bkey))
         return d
 
@@ -262,11 +278,7 @@ class RadarDB:
         if only_important:
             clauses.append("is_important = 1")
         if only_wood_floor:
-            clauses.append(
-                "(LOWER(tags_json) LIKE '%madera%' OR LOWER(description) LIKE '%wood%' "
-                "OR LOWER(description) LIKE '%parquet%' OR LOWER(description) LIKE '%floorboard%' "
-                "OR LOWER(description) LIKE '%oak floor%' OR LOWER(title) LIKE '%wood%')"
-            )
+            clauses.append("has_wood_floor = 1")
 
         where_sql = ("WHERE " + " AND ".join(clauses)) if clauses else ""
         order_map = {
@@ -307,6 +319,25 @@ class RadarDB:
             row = conn.execute("SELECT * FROM listings WHERE id = ?", (listing_id,)).fetchone()
             return self._row_to_dict(row) if row else None
 
+    def update_wood_analysis(self, listing_id: int, has_wood: bool, confidence: int, source: str) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                """
+                UPDATE listings
+                SET has_wood_floor = ?, wood_confidence = ?, wood_source = ?, photo_analyzed = 1, updated_at = ?
+                WHERE id = ?
+                """,
+                (int(has_wood), int(confidence), source or "", utc_now(), listing_id),
+            )
+
+    def get_unanalyzed_listings(self, limit: int = 120) -> List[dict]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM listings WHERE is_rejected = 0 AND photo_analyzed = 0 ORDER BY total_score DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+            return [self._row_to_dict(r) for r in rows]
+
     def mark_email_sent(self, listing_id: int) -> None:
         with self._connect() as conn:
             conn.execute("UPDATE listings SET email_sent = 1, updated_at = ? WHERE id = ?", (utc_now(), listing_id))
@@ -337,6 +368,7 @@ class RadarDB:
             ring2 = conn.execute("SELECT COUNT(*) FROM listings WHERE is_rejected = 0 AND ring = 2 AND status != 'discarded'").fetchone()[0]
             rejected = conn.execute("SELECT COUNT(*) FROM listings WHERE is_rejected = 1").fetchone()[0]
             favorites = conn.execute("SELECT COUNT(*) FROM listings WHERE status IN ('favorite', 'contacted', 'viewing')").fetchone()[0]
+            wood_floor_cnt = conn.execute("SELECT COUNT(*) FROM listings WHERE is_rejected = 0 AND has_wood_floor = 1 AND status != 'discarded'").fetchone()[0]
             demo_count = conn.execute("SELECT COUNT(*) FROM listings WHERE is_demo = 1").fetchone()[0]
             last_sync = conn.execute("SELECT * FROM sync_log ORDER BY id DESC LIMIT 1").fetchone()
             return {
@@ -347,6 +379,7 @@ class RadarDB:
                 "ring2": ring2,
                 "rejected": rejected,
                 "favorites": favorites,
+                "wood_floor": wood_floor_cnt,
                 "demo_count": demo_count,
                 "last_sync": dict(last_sync) if last_sync else None,
             }

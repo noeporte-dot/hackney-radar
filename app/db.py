@@ -17,7 +17,7 @@ DEFAULT_DB_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "hack
 DEFAULT_SETTINGS = {
     "max_rent": 1400,
     "stretch_rent": 1500,
-    "important_score_threshold": 8.5,
+    "important_score_threshold": 7.5,
     "email_alerts_enabled": False,
     "recipient_email": "",
     "smtp_host": "smtp.gmail.com",
@@ -172,7 +172,7 @@ class RadarDB:
     def upsert_listing(self, raw: dict, is_demo: bool = False) -> Dict[str, Any]:
         scored = score_listing(raw)
         settings = self.get_settings()
-        thresh = float(settings.get("important_score_threshold", 8.5))
+        thresh = float(settings.get("important_score_threshold", 7.5))
         if not scored["is_rejected"] and scored["total_score"] >= thresh and not scored["is_important"]:
             scored["is_important"] = True
             scored["important_reason"] = f"Supera umbral ({scored['total_score']} ≥ {thresh})"

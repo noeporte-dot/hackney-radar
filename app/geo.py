@@ -10,6 +10,15 @@ from typing import Dict, Optional, Tuple
 # Reference anchor: Hackney Central / London Fields centroid
 HACKNEY_ANCHOR = (51.5450, -0.0565)
 
+# Samer's pinned location (4a Kenninghall Rd, Clapton E5)
+SAMER_LOCATION = {
+    "name": "Samer",
+    "address": "4a Kenninghall Rd, E5",
+    "lat": 51.5584252,
+    "lon": -0.0634251,
+    "url": "https://maps.app.goo.gl/zCFeZ2Jiov8o7Mnp9",
+}
+
 # Known areas with coordinates, ring (0=Hackney Core, 1=Anillo 1, 2=Anillo 2),
 # base location score (0-10), and short character vibe note.
 AREAS: Dict[str, dict] = {
@@ -94,6 +103,19 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     dl = math.radians(lon2 - lon1)
     a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
     return 2 * r * math.asin(math.sqrt(a))
+
+
+def estimate_walk_to_samer(lat: Optional[float], lon: Optional[float]) -> Tuple[Optional[float], Optional[int]]:
+    """
+    Estimate street walking distance (km) and time (minutes) to Samer.
+    Uses London street-grid detour factor (1.24x) and 4.8 km/h walking speed.
+    """
+    if lat is None or lon is None:
+        return None, None
+    straight_km = haversine_km(float(lat), float(lon), SAMER_LOCATION["lat"], SAMER_LOCATION["lon"])
+    walk_km = round(straight_km * 1.24, 2)
+    walk_mins = max(1, int(round((walk_km / 4.8) * 60)))
+    return walk_km, walk_mins
 
 
 def extract_postcode(text: str) -> Optional[str]:

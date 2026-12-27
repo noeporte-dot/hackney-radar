@@ -20,11 +20,13 @@ ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
+from concurrent.futures import ThreadPoolExecutor
 from app.db import RadarDB
 from app.geo import HACKNEY_ANCHOR, get_portal_search_links
 from app.ingest import ingest_candidates, parse_alert_blob, sync_imap_alerts
 from app.live_fetch import fetch_all_live_listings
 from app.notifier import render_alert_html, send_important_email
+from app.photo_analyzer import analyze_listing_wood_floor
 
 STATIC_DIR = os.path.join(ROOT_DIR, "app", "static")
 
@@ -41,10 +43,35 @@ def load_dotenv(path: str) -> None:
             os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 
+def analyze_pending_photos(db: RadarDB, max_items: int = 120) -> dict:
+    """Analyze real photos (plus text) for wooden floors in parallel."""
+    pending = db.get_unanalyzed_listings(limit=max_items)
+    if not pending:
+        return {"analyzed": 0, "wood_found": 0}
+
+    def _work(item: dict):
+        res = analyze_listing_wood_floor(
+            image_url=item.get("image_url") or "",
+            title=item.get("title") or "",
+            description=item.get("description") or "",
+            tags=item.get("tags") or [],
+        )
+        return item["id"], res
+
+    wood_found = 0
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for lid, res in ex.map(_work, pending):
+            db.update_wood_analysis(lid, res["has_wood_floor"], res["wood_confidence"], res["wood_source"])
+            if res["has_wood_floor"]:
+                wood_found += 1
+    return {"analyzed": len(pending), "wood_found": wood_found}
+
+
 def run_full_sync(db: RadarDB) -> dict:
-    """Pull REAL live listings from Rightmove + OnTheMarket, and also check IMAP if enabled."""
+    """Pull REAL live listings from Rightmove + OnTheMarket, analyze photos for wood floors, and check IMAP."""
     live = fetch_all_live_listings()
     live_res = ingest_candidates(db, live["candidates"], source="live")
+    photo_res = analyze_pending_photos(db, max_items=120)
 
     imap_msg = ""
     settings = db.get_settings()
@@ -54,9 +81,10 @@ def run_full_sync(db: RadarDB) -> dict:
 
     err_msg = f" · Avisos: {'; '.join(live['errors'])}" if live["errors"] else ""
     summary = (
-        f"Búsqueda en vivo completada — Rightmove ({live['rightmove_count']}) + "
-        f"OnTheMarket ({live['onthemarket_count']}): {live_res['added']} nuevos "
-        f"({live_res['important_found']} importantes){imap_msg}{err_msg}"
+        f"En vivo: Rightmove ({live['rightmove_count']}) + OnTheMarket ({live['onthemarket_count']}) · "
+        f"{live_res['added']} nuevos ({live_res['important_found']} importantes) · "
+        f"🪵 {photo_res['wood_found']} con suelo madera detectado en {photo_res['analyzed']} fotos"
+        f"{imap_msg}{err_msg}"
     )
     return {
         "ok": True,
@@ -65,6 +93,8 @@ def run_full_sync(db: RadarDB) -> dict:
         "checked": live_res["checked"],
         "added": live_res["added"],
         "important_found": live_res["important_found"],
+        "photos_analyzed": photo_res["analyzed"],
+        "wood_found": photo_res["wood_found"],
         "errors": live["errors"],
         "message": summary,
     }
@@ -243,6 +273,11 @@ def make_handler(db: RadarDB):
             if path == "/api/sync":
                 res = run_full_sync(db)
                 self._send_json(res)
+                return
+
+            if path == "/api/analyze-photos":
+                res = analyze_pending_photos(db, max_items=150)
+                self._send_json({"ok": True, **res})
                 return
 
             if path == "/api/settings":

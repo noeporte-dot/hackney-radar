@@ -173,6 +173,7 @@ def make_handler(db: RadarDB):
                     status=qs.get("status", ["all"])[0],
                     max_price=max_price_int,
                     only_important=qs.get("only_important", ["0"])[0] == "1",
+                    only_wood_floor=qs.get("wood_floor", ["0"])[0] == "1",
                     sort_by=qs.get("sort", ["score"])[0],
                 )
                 self._send_json({

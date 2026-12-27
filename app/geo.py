@@ -211,7 +211,7 @@ def get_portal_search_links(max_rent: int = 1450) -> list:
             "portal": "Rightmove",
             "tag": "Mayor volumen",
             "description": "Hackney + 3 millas (incluye Anillo 1 y 2), 1-bed & studios, solo propiedades completas.",
-            "url": f"https://www.rightmove.co.uk/property-to-rent/find.html?searchLocation=Hackney&useLocationIdentifier=true&locationIdentifier=REGION%5E61225&radius=3.0&maxPrice={max_rent}&maxBedrooms=1&propertyTypes=flat&dontShow=houseShare%2Cretirement%2Cstudent&sortType=6",
+            "url": f"https://www.rightmove.co.uk/property-to-rent/find.html?searchLocation=Hackney&useLocationIdentifier=true&locationIdentifier=REGION%5E87508&radius=3.0&maxPrice={max_rent}&maxBedrooms=1&propertyTypes=flat&dontShow=houseShare%2Cretirement%2Cstudent&sortType=6",
         },
         {
             "portal": "Zoopla",

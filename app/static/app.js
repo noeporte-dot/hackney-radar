@@ -158,8 +158,13 @@ function renderListings(listings) {
       ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">Abrir en ${escapeHtml(item.portal)} ↗</a>`
       : "";
 
+    const photoHtml = item.image_url
+      ? `<a href="${escapeHtml(item.url || "#")}" target="_blank" rel="noopener" class="card-photo-wrap"><img class="card-photo" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.parentElement.style.display='none'" /></a>`
+      : "";
+
     return `
       <article class="card ${item.is_important && !item.is_rejected ? "card-important" : ""} ${item.is_rejected ? "card-rejected" : ""}">
+        ${photoHtml}
         <div class="card-top">
           <div class="badges">
             ${item.is_important && !item.is_rejected ? `<span class="badge badge-imp">🔥 IMPORTANTE</span>` : ""}
@@ -456,12 +461,19 @@ function bindEvents() {
   });
 
   $("btnSync").addEventListener("click", async () => {
+    const btn = $("btnSync");
+    const prev = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "↻ buscando en vivo...";
     try {
       const res = await api("/api/sync", { method: "POST" });
       showToast(res.message);
       loadListings();
     } catch (err) {
       showToast(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = prev;
     }
   });
 

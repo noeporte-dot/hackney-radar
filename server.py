@@ -22,7 +22,7 @@ if ROOT_DIR not in sys.path:
 
 from concurrent.futures import ThreadPoolExecutor
 from app.db import RadarDB
-from app.geo import HACKNEY_ANCHOR, get_portal_search_links
+from app.geo import HACKNEY_ANCHOR, SAMER_LOCATION, estimate_walk_to_samer, get_portal_search_links
 from app.ingest import ingest_candidates, parse_alert_blob, sync_imap_alerts
 from app.live_fetch import fetch_all_live_listings
 from app.notifier import render_alert_html, send_important_email
@@ -195,6 +195,7 @@ def make_handler(db: RadarDB):
                 ring_int = int(ring_val) if ring_val in ("0", "1", "2") else None
                 max_price_val = qs.get("max_price", [None])[0]
                 max_price_int = int(max_price_val) if max_price_val and max_price_val.isdigit() else None
+                sort_param = qs.get("sort", ["score"])[0]
                 listings = db.list_listings(
                     include_rejected=qs.get("include_rejected", ["0"])[0] == "1",
                     only_rejected=qs.get("only_rejected", ["0"])[0] == "1",
@@ -204,12 +205,19 @@ def make_handler(db: RadarDB):
                     max_price=max_price_int,
                     only_important=qs.get("only_important", ["0"])[0] == "1",
                     only_wood_floor=qs.get("wood_floor", ["0"])[0] == "1",
-                    sort_by=qs.get("sort", ["score"])[0],
+                    sort_by="score" if sort_param == "samer" else sort_param,
                 )
+                for item in listings:
+                    w_km, w_min = estimate_walk_to_samer(item.get("lat"), item.get("lon"))
+                    item["walk_samer_km"] = w_km
+                    item["walk_samer_mins"] = w_min
+                if sort_param == "samer":
+                    listings.sort(key=lambda x: (x["walk_samer_mins"] is None, x["walk_samer_mins"] or 9999))
                 self._send_json({
                     "listings": listings,
                     "stats": db.get_stats(),
                     "anchor": {"lat": HACKNEY_ANCHOR[0], "lon": HACKNEY_ANCHOR[1]},
+                    "samer": SAMER_LOCATION,
                 })
                 return
 

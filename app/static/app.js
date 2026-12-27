@@ -172,6 +172,7 @@ function renderListings(listings) {
             <span class="badge ${ringClass}">${escapeHtml(item.ring_label)}</span>
             <span class="badge badge-type">${item.property_type === "1-bed" ? "1-Bed" : "Studio"}</span>
             ${item.negotiable ? `<span class="badge badge-neg">Negociable a £1,400</span>` : ""}
+            ${item.has_wood_floor ? `<span class="badge" style="background:#8b5e34;color:#fff;">🪵 madera ${item.wood_source === "foto" ? `(${item.wood_confidence}%)` : item.wood_source ? `(${escapeHtml(item.wood_source)})` : ""}</span>` : ""}
             ${item.bills_included ? `<span class="badge badge-r0">Bills inc.</span>` : ""}
             ${item.is_demo ? `<span class="badge badge-demo">Demo</span>` : ""}
             <span class="badge badge-portal">${escapeHtml(item.portal)}</span>

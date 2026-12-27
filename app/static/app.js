@@ -43,15 +43,15 @@ function initMap() {
       maxZoom: 18,
     }).addTo(state.map);
 
-    // Draw Hackney Core + Ring 1 + Ring 2 concentric circles (Blonde / BDC zine palette)
+    // Draw Hackney Core + Ring 1 + Ring 2 concentric circles (mature Sandgrain/Blonde palette)
     L.circle([state.anchor.lat, state.anchor.lon], {
-      radius: 2300, color: "#1d4d3a", weight: 2, fillColor: "#1d4d3a", fillOpacity: 0.14,
+      radius: 2300, color: "#314b3a", weight: 1.4, fillColor: "#314b3a", fillOpacity: 0.1,
     }).addTo(state.map);
     L.circle([state.anchor.lat, state.anchor.lon], {
-      radius: 4300, color: "#e85d26", weight: 1.5, dashArray: "6 5", fillColor: "#e85d26", fillOpacity: 0.06,
+      radius: 4300, color: "#9e4b38", weight: 1.1, dashArray: "5 5", fillColor: "#9e4b38", fillOpacity: 0.04,
     }).addTo(state.map);
     L.circle([state.anchor.lat, state.anchor.lon], {
-      radius: 6800, color: "#1f4ed8", weight: 1.3, dashArray: "4 6", fillOpacity: 0.03,
+      radius: 6800, color: "#445b6b", weight: 1.0, dashArray: "4 6", fillOpacity: 0.02,
     }).addTo(state.map);
 
     state.markersLayer = L.layerGroup().addTo(state.map);
@@ -59,9 +59,9 @@ function initMap() {
     // Pinned marker for Samer (4a Kenninghall Rd, E5)
     const samerIcon = L.divIcon({
       className: "samer-pin",
-      html: `<div style="background:#ffd400;color:#0b0b0b;border:2px solid #0b0b0b;padding:2px 6px;font-family:'SF Mono',monospace;font-size:10px;font-weight:900;letter-spacing:0.4px;box-shadow:2px 2px 0 #0b0b0b;white-space:nowrap;">★ SAMER</div>`,
-      iconSize: [70, 22],
-      iconAnchor: [35, 11],
+      html: `<div style="background:#161614;color:#f3f1eb;border:1px solid #161614;padding:3px 7px;font-family:'SF Mono',monospace;font-size:9px;font-weight:600;letter-spacing:0.12em;white-space:nowrap;"><span style="color:#c89b1c;">●</span> SAMER</div>`,
+      iconSize: [70, 20],
+      iconAnchor: [35, 10],
     });
     L.marker([state.samer.lat, state.samer.lon], { icon: samerIcon, zIndexOffset: 1000 })
       .bindPopup(
@@ -81,7 +81,7 @@ function renderFallbackSvgMap(listings) {
   const container = $("radarMap");
   if (!container) return;
   const w = 520, h = 290, cx = w / 2, cy = h / 2;
-  const colors = { 0: "#1d4d3a", 1: "#e85d26", 2: "#1f4ed8" };
+  const colors = { 0: "#314b3a", 1: "#9e4b38", 2: "#445b6b" };
   let dots = "";
   for (const item of listings) {
     if (!item.lat || !item.lon) continue;
@@ -89,15 +89,15 @@ function renderFallbackSvgMap(listings) {
     const dy = -(item.lat - state.anchor.lat) * 2900;
     const x = Math.max(16, Math.min(w - 16, cx + dx));
     const y = Math.max(16, Math.min(h - 16, cy + dy));
-    const col = colors[item.ring] || "#555148";
-    dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${item.is_important ? 7 : 5}" fill="${col}" stroke="#0b0b0b" stroke-width="1.4"><title>${escapeHtml(item.title)} (£${item.price_pcm || "?"})</title></circle>`;
+    const col = colors[item.ring] || "#6c6960";
+    dots += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${item.is_important ? 6 : 4.5}" fill="${col}" stroke="#fcfbf8" stroke-width="1.2"><title>${escapeHtml(item.title)} (£${item.price_pcm || "?"})</title></circle>`;
   }
   container.innerHTML = `
-    <svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" style="background:#e9e2d2;">
-      <circle cx="${cx}" cy="${cy}" r="120" fill="none" stroke="#1f4ed8" stroke-opacity="0.6" stroke-dasharray="4 4"/>
-      <circle cx="${cx}" cy="${cy}" r="76" fill="none" stroke="#e85d26" stroke-opacity="0.7" stroke-dasharray="4 4"/>
-      <circle cx="${cx}" cy="${cy}" r="42" fill="#1d4d3a" fill-opacity="0.18" stroke="#1d4d3a" stroke-opacity="0.95"/>
-      <text x="${cx}" y="${cy + 3}" text-anchor="middle" fill="#1d4d3a" font-size="10" font-weight="900" font-style="italic">hackney</text>
+    <svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" style="background:#eae7de;">
+      <circle cx="${cx}" cy="${cy}" r="120" fill="none" stroke="#445b6b" stroke-opacity="0.45" stroke-dasharray="4 4"/>
+      <circle cx="${cx}" cy="${cy}" r="76" fill="none" stroke="#9e4b38" stroke-opacity="0.55" stroke-dasharray="4 4"/>
+      <circle cx="${cx}" cy="${cy}" r="42" fill="#314b3a" fill-opacity="0.12" stroke="#314b3a" stroke-opacity="0.8"/>
+      <text x="${cx}" y="${cy + 3}" text-anchor="middle" fill="#314b3a" font-size="9.5" font-weight="700" font-style="italic">hackney</text>
       ${dots}
     </svg>`;
 }
@@ -108,16 +108,16 @@ function updateMapMarkers(listings) {
     return;
   }
   state.markersLayer.clearLayers();
-  const colors = { 0: "#1d4d3a", 1: "#e85d26", 2: "#1f4ed8" };
+  const colors = { 0: "#314b3a", 1: "#9e4b38", 2: "#445b6b" };
   for (const item of listings) {
     if (!item.lat || !item.lon) continue;
-    const color = colors[item.ring] || "#555148";
+    const color = colors[item.ring] || "#6c6960";
     const marker = L.circleMarker([item.lat, item.lon], {
-      radius: item.is_important ? 9 : 6.5,
+      radius: item.is_important ? 7.5 : 5.5,
       fillColor: color,
-      color: "#0b0b0b",
-      weight: item.is_important ? 2 : 1.3,
-      fillOpacity: 0.94,
+      color: "#fcfbf8",
+      weight: 1.4,
+      fillOpacity: 0.92,
     });
     const price = item.price_pcm ? `£${item.price_pcm.toLocaleString()}/mes` : "£?";
     marker.bindPopup(
@@ -178,7 +178,7 @@ function renderListings(listings) {
       : "";
 
     const walkHtml = item.walk_samer_mins != null
-      ? `<a class="badge" href="https://www.google.com/maps/dir/?api=1&origin=${item.lat},${item.lon}&destination=${state.samer.lat},${state.samer.lon}&travelmode=walking" target="_blank" rel="noopener" style="background:#ffd400;color:#0b0b0b;text-decoration:none;" title="Ver ruta caminando a Samer (${escapeHtml(state.samer.address)})">🚶 ${item.walk_samer_mins} min a Samer (${item.walk_samer_km} km)</a>`
+      ? `<a class="badge" href="https://www.google.com/maps/dir/?api=1&origin=${item.lat},${item.lon}&destination=${state.samer.lat},${state.samer.lon}&travelmode=walking" target="_blank" rel="noopener" style="background:rgba(200,155,28,0.14);color:#7a5c0a;border-color:rgba(200,155,28,0.45);text-decoration:none;" title="Ver ruta caminando a Samer (${escapeHtml(state.samer.address)})">● ${item.walk_samer_mins} min a Samer</a>`
       : "";
 
     const photoHtml = item.image_url
@@ -194,7 +194,7 @@ function renderListings(listings) {
             <span class="badge ${ringClass}">${escapeHtml(item.ring_label)}</span>
             <span class="badge badge-type">${item.property_type === "1-bed" ? "1-Bed" : "Studio"}</span>
             ${item.negotiable ? `<span class="badge badge-neg">Negociable a £1,400</span>` : ""}
-            ${item.has_wood_floor ? `<span class="badge" style="background:#8b5e34;color:#fff;">🪵 madera ${item.wood_source === "foto" ? `(${item.wood_confidence}%)` : item.wood_source ? `(${escapeHtml(item.wood_source)})` : ""}</span>` : ""}
+            ${item.has_wood_floor ? `<span class="badge" style="background:rgba(122,90,56,0.1);color:#6e4e2d;border-color:rgba(110,78,45,0.35);">madera ${item.wood_source === "foto" ? `(${item.wood_confidence}%)` : item.wood_source ? `(${escapeHtml(item.wood_source)})` : ""}</span>` : ""}
             ${item.bills_included ? `<span class="badge badge-r0">Bills inc.</span>` : ""}
             ${item.is_demo ? `<span class="badge badge-demo">Demo</span>` : ""}
             <span class="badge badge-portal">${escapeHtml(item.portal)}</span>
@@ -216,17 +216,17 @@ function renderListings(listings) {
           <div class="subscore-item">
             Hackney
             <strong>${item.location_score}/10</strong>
-            <div class="bar"><div class="bar-fill" style="width:${item.location_score * 10}%;background:#1d4d3a;"></div></div>
+            <div class="bar"><div class="bar-fill" style="width:${item.location_score * 10}%;background:#314b3a;"></div></div>
           </div>
           <div class="subscore-item">
             Encanto
             <strong>${item.charm_score}/10</strong>
-            <div class="bar"><div class="bar-fill" style="width:${item.charm_score * 10}%;background:#1f4ed8;"></div></div>
+            <div class="bar"><div class="bar-fill" style="width:${item.charm_score * 10}%;background:#445b6b;"></div></div>
           </div>
           <div class="subscore-item">
             Valor / Tipo
             <strong>${item.value_score}/10</strong>
-            <div class="bar"><div class="bar-fill" style="width:${item.value_score * 10}%;background:#e85d26;"></div></div>
+            <div class="bar"><div class="bar-fill" style="width:${item.value_score * 10}%;background:#9e4b38;"></div></div>
           </div>
         </div>
 

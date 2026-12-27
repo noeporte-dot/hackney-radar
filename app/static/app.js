@@ -7,6 +7,7 @@ const state = {
   sort: "score",
   listings: [],
   anchor: { lat: 51.545, lon: -0.0565 },
+  samer: { name: "Samer", address: "4a Kenninghall Rd, E5", lat: 51.5584252, lon: -0.0634251, url: "https://maps.app.goo.gl/zCFeZ2Jiov8o7Mnp9" },
   map: null,
   markersLayer: null,
 };
@@ -54,6 +55,23 @@ function initMap() {
     }).addTo(state.map);
 
     state.markersLayer = L.layerGroup().addTo(state.map);
+
+    // Pinned marker for Samer (4a Kenninghall Rd, E5)
+    const samerIcon = L.divIcon({
+      className: "samer-pin",
+      html: `<div style="background:#ffd400;color:#0b0b0b;border:2px solid #0b0b0b;padding:2px 6px;font-family:'SF Mono',monospace;font-size:10px;font-weight:900;letter-spacing:0.4px;box-shadow:2px 2px 0 #0b0b0b;white-space:nowrap;">★ SAMER</div>`,
+      iconSize: [70, 22],
+      iconAnchor: [35, 11],
+    });
+    L.marker([state.samer.lat, state.samer.lon], { icon: samerIcon, zIndexOffset: 1000 })
+      .bindPopup(
+        `<div style="font-family:sans-serif;min-width:160px;">
+          <strong>★ Samer</strong><br/>
+          <span>${escapeHtml(state.samer.address)}</span><br/>
+          <a href="${escapeHtml(state.samer.url)}" target="_blank" rel="noopener" style="color:#1d4d3a;font-weight:700;">Abrir en Google Maps ↗</a>
+        </div>`
+      )
+      .addTo(state.map);
   } else {
     renderFallbackSvgMap([]);
   }
@@ -159,6 +177,10 @@ function renderListings(listings) {
       ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">Abrir en ${escapeHtml(item.portal)} ↗</a>`
       : "";
 
+    const walkHtml = item.walk_samer_mins != null
+      ? `<a class="badge" href="https://www.google.com/maps/dir/?api=1&origin=${item.lat},${item.lon}&destination=${state.samer.lat},${state.samer.lon}&travelmode=walking" target="_blank" rel="noopener" style="background:#ffd400;color:#0b0b0b;text-decoration:none;" title="Ver ruta caminando a Samer (${escapeHtml(state.samer.address)})">🚶 ${item.walk_samer_mins} min a Samer (${item.walk_samer_km} km)</a>`
+      : "";
+
     const photoHtml = item.image_url
       ? `<a href="${escapeHtml(item.url || "#")}" target="_blank" rel="noopener" class="card-photo-wrap"><img class="card-photo" src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.parentElement.style.display='none'" /></a>`
       : "";
@@ -187,7 +209,7 @@ function renderListings(listings) {
 
         <div class="card-meta">
           <div class="price">${priceStr} <small>/ mes ${item.was_weekly ? "(conv. semanal)" : "solo alquiler"}</small></div>
-          <div class="loc-line">📍 ${escapeHtml(item.area)} (${escapeHtml(item.postcode)}) · ${item.distance_hackney_km} km</div>
+          <div class="loc-line">📍 ${escapeHtml(item.area)} (${escapeHtml(item.postcode)}) · ${item.distance_hackney_km} km ${walkHtml}</div>
         </div>
 
         <div class="subscores">
@@ -253,6 +275,7 @@ async function loadListings() {
       rows = rows.filter((x) => x.status !== "discarded");
     }
     state.listings = rows;
+    if (data.samer) state.samer = data.samer;
     renderStats(data.stats || {});
     renderListings(rows);
   } catch (err) {

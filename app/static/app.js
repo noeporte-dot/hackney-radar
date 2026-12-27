@@ -177,6 +177,10 @@ function renderListings(listings) {
       ? `<a class="btn btn-primary btn-sm" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">Abrir en ${escapeHtml(item.portal)} ↗</a>`
       : "";
 
+    const sqmHtml = item.area_sqm != null
+      ? `<span class="badge badge-type">${item.area_sqm} m²</span>`
+      : "";
+
     const walkHtml = item.walk_samer_mins != null
       ? `<a class="badge" href="https://www.google.com/maps/dir/?api=1&origin=${item.lat},${item.lon}&destination=${state.samer.lat},${state.samer.lon}&travelmode=walking" target="_blank" rel="noopener" style="background:#f2c81c;color:#141412;border-color:#141412;text-decoration:none;" title="Ver ruta caminando a Samer (${escapeHtml(state.samer.address)})">● ${item.walk_samer_mins} min a Samer</a>`
       : "";
@@ -193,6 +197,7 @@ function renderListings(listings) {
             ${item.is_important && !item.is_rejected ? `<span class="badge badge-imp">🔥 IMPORTANTE</span>` : ""}
             <span class="badge ${ringClass}">${escapeHtml(item.ring_label)}</span>
             <span class="badge badge-type">${item.property_type === "1-bed" ? "1-Bed" : "Studio"}</span>
+            ${sqmHtml}
             ${item.negotiable ? `<span class="badge badge-neg">Negociable a £1,400</span>` : ""}
             ${item.has_wood_floor ? `<span class="badge" style="background:#7a5230;color:#fff;border-color:#7a5230;">madera ${item.wood_source === "foto" ? `(${item.wood_confidence}%)` : item.wood_source ? `(${escapeHtml(item.wood_source)})` : ""}</span>` : ""}
             ${item.bills_included ? `<span class="badge badge-r0">Bills inc.</span>` : ""}

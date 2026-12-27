@@ -130,10 +130,16 @@ body::before {
   align-items: center;
 }
 
+.zine-pack {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 4px;
+}
+
 .swatches {
   display: inline-flex;
   gap: 3px;
-  margin-right: 4px;
   align-items: center;
 }
 .swatches i {

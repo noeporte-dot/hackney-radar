@@ -27,6 +27,7 @@ from app.ingest import ingest_candidates, parse_alert_blob, sync_imap_alerts
 from app.live_fetch import fetch_all_live_listings
 from app.notifier import render_alert_html, send_important_email
 from app.photo_analyzer import analyze_listing_wood_floor
+from app.scorer import extract_area_sqm
 
 STATIC_DIR = os.path.join(ROOT_DIR, "app", "static")
 
@@ -211,6 +212,7 @@ def make_handler(db: RadarDB):
                     w_km, w_min = estimate_walk_to_samer(item.get("lat"), item.get("lon"))
                     item["walk_samer_km"] = w_km
                     item["walk_samer_mins"] = w_min
+                    item["area_sqm"] = extract_area_sqm(f"{item.get('title') or ''} {item.get('description') or ''}")
                 if sort_param == "samer":
                     listings.sort(key=lambda x: (x["walk_samer_mins"] is None, x["walk_samer_mins"] or 9999))
                 self._send_json({

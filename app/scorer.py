@@ -247,15 +247,15 @@ def score_listing(data: dict) -> dict:
     is_important = False
     important_reason = ""
     if not is_rejected:
-        if total_score >= 8.5:
+        if total_score >= 7.5:
             is_important = True
             important_reason = f"Joya detectada (Score {total_score}/10)"
-        elif geo["ring"] == 0 and prop_type == "1-bed" and price_pcm is not None and price_pcm <= MAX_TARGET_RENT and charm_score >= 7.2:
+        elif geo["ring"] == 0 and prop_type == "1-bed" and price_pcm is not None and price_pcm <= MAX_TARGET_RENT and charm_score >= 4.5:
             is_important = True
-            important_reason = f"1-Bed con encanto en Hackney Core (£{price_pcm:,})"
-        elif geo["ring"] <= 1 and charm_score >= 8.5 and price_pcm is not None and price_pcm <= MAX_TARGET_RENT:
+            important_reason = f"1-Bed en Hackney Core dentro de presupuesto (£{price_pcm:,})"
+        elif geo["ring"] <= 1 and charm_score >= 6.8 and price_pcm is not None and price_pcm <= MAX_TARGET_RENT:
             is_important = True
-            important_reason = f"Encanto excepcional ({charm_score}/10) cerca de Hackney"
+            important_reason = f"Encanto destacado ({charm_score}/10) cerca de Hackney"
 
     summary = (
         f"{'1-Bed' if prop_type == '1-bed' else 'Studio'} en {geo['area']} ({geo['ring_label']}). "

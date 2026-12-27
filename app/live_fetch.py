@@ -136,9 +136,13 @@ def fetch_rightmove_listings(max_pages: int = 2) -> Tuple[List[dict], Optional[s
                         break
 
                 added = (p.get("addedOrReduced") or "").strip()
+                kfs = [str(k).strip() for k in (p.get("keyFeatures") or []) if k]
+                kf_str = " · ".join(kfs)
+                # Some Rightmove listings put "484 Sq Ft - 44.9 Sq M" inside keyFeatures
+                desc_parts = [x for x in [summary, kf_str, f"({added})" if added else ""] if x]
                 title_prefix = "Studio" if beds == 0 else f"1-Bed {sub_type}"
                 title = f"{title_prefix} — {address}"
-                desc = f"{summary} ({added})" if added else summary
+                desc = " ".join(desc_parts)
 
                 results.append(
                     {
@@ -168,6 +172,13 @@ def fetch_onthemarket_listings() -> Tuple[List[dict], Optional[str]]:
         data = _extract_next_data(html)
         if not data:
             return [], "OnTheMarket: no se encontró __NEXT_DATA__"
+        # Extract real floor area ("656 sq ft floor area") from HTML cards keyed by listing ID
+        html_sizes: Dict[str, str] = {}
+        for m in re.finditer(r'href="/details/(\d+)/"(.{0,2500}?)([0-9][0-9,]{1,4})\s*sq\s*ft\s*floor\s*area', html, re.I | re.S):
+            lid, _, sqft = m.group(1), m.group(2), m.group(3)
+            if lid not in html_sizes:
+                html_sizes[lid] = f"{sqft} sq ft"
+
         props = (
             data.get("props", {})
             .get("pageProps", {})
@@ -208,7 +219,8 @@ def fetch_onthemarket_listings() -> Tuple[List[dict], Optional[str]]:
             feat_str = ". ".join(str(f).strip() for f in feats if f)
             days = (p.get("days-since-added-reduced") or "").strip()
             agent_name = (p.get("agent") or {}).get("name") or ""
-            desc_parts = [x for x in [feat_str, days, f"Agencia: {agent_name}" if agent_name else ""] if x]
+            size_str = html_sizes.get(pid, "")
+            desc_parts = [x for x in [size_str, feat_str, days, f"Agencia: {agent_name}" if agent_name else ""] if x]
 
             results.append(
                 {

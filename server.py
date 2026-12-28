@@ -82,15 +82,20 @@ def run_full_sync(db: RadarDB) -> dict:
 
     err_msg = f" · Avisos: {'; '.join(live['errors'])}" if live["errors"] else ""
     summary = (
-        f"En vivo: Rightmove ({live['rightmove_count']}) + OnTheMarket ({live['onthemarket_count']}) · "
-        f"{live_res['added']} nuevos ({live_res['important_found']} importantes) · "
-        f"🪵 {photo_res['wood_found']} con suelo madera detectado en {photo_res['analyzed']} fotos"
+        f"En vivo: RM({live['rightmove_count']}) · OTM({live['onthemarket_count']}) · "
+        f"SR({live.get('spareroom_count', 0)}) · LLW({live.get('llw_count', 0)}) · "
+        f"GUM({live.get('gumtree_count', 0)}) → {live_res['added']} nuevos "
+        f"({live_res['important_found']} importantes) · "
+        f"🪵 {photo_res['wood_found']}/{photo_res['analyzed']} fotos madera"
         f"{imap_msg}{err_msg}"
     )
     return {
         "ok": True,
         "rightmove": live["rightmove_count"],
         "onthemarket": live["onthemarket_count"],
+        "spareroom": live.get("spareroom_count", 0),
+        "london_live_work": live.get("llw_count", 0),
+        "gumtree": live.get("gumtree_count", 0),
         "checked": live_res["checked"],
         "added": live_res["added"],
         "important_found": live_res["important_found"],

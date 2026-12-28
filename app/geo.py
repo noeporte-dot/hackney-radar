@@ -34,10 +34,22 @@ AREAS: Dict[str, dict] = {
     "homerton": {"lat": 51.5469, "lon": -0.0424, "ring": 0, "score": 9.2, "postcode": "E9", "vibe": "Dentro de Hackney, bien conectado"},
     "de beauvoir": {"lat": 51.5415, "lon": -0.0825, "ring": 0, "score": 9.8, "postcode": "N1", "vibe": "Arquitectura espectacular"},
     "haggerston": {"lat": 51.5385, "lon": -0.0755, "ring": 0, "score": 9.6, "postcode": "E8", "vibe": "Regent's Canal y ambiente joven"},
+    "broadway market": {"lat": 51.5364, "lon": -0.0616, "ring": 0, "score": 9.9, "postcode": "E8", "vibe": "Icono de Hackney y London Fields"},
+    "chatsworth road": {"lat": 51.5547, "lon": -0.0504, "ring": 0, "score": 9.7, "postcode": "E5", "vibe": "Cafés, mercado y carácter local"},
+    "shacklewell": {"lat": 51.5525, "lon": -0.0695, "ring": 0, "score": 9.6, "postcode": "E8", "vibe": "Entre Dalston y Stoke Newington"},
+    "queensbridge": {"lat": 51.5404, "lon": -0.0672, "ring": 0, "score": 9.7, "postcode": "E8", "vibe": "Junto a London Fields y el canal"},
+    "rectory road": {"lat": 51.5588, "lon": -0.0679, "ring": 0, "score": 9.6, "postcode": "N16", "vibe": "A un paso de Samer y Stokey"},
+    "cambridge heath": {"lat": 51.5320, "lon": -0.0575, "ring": 0, "score": 9.3, "postcode": "E2", "vibe": "Regent's Canal y Broadway Market"},
     "hackney": {"lat": 51.5450, "lon": -0.0553, "ring": 0, "score": 9.6, "postcode": "E8", "vibe": "Hackney"},
 
     # RING 1 — ANILLO 1 (pegado a Hackney, 10–15 min)
     "hackney wick": {"lat": 51.5432, "lon": -0.0247, "ring": 1, "score": 8.8, "postcode": "E9", "vibe": "Lofts, canal y escena creativa"},
+    "fish island": {"lat": 51.5387, "lon": -0.0226, "ring": 1, "score": 8.8, "postcode": "E3", "vibe": "Warehouses creativos y estudios"},
+    "shoreditch": {"lat": 51.5245, "lon": -0.0785, "ring": 1, "score": 8.9, "postcode": "E1", "vibe": "Diseño, lofts y vida cultural"},
+    "hoxton": {"lat": 51.5318, "lon": -0.0802, "ring": 1, "score": 9.0, "postcode": "N1", "vibe": "Canal, galerías y buen ambiente"},
+    "islington": {"lat": 51.5380, "lon": -0.1025, "ring": 1, "score": 8.9, "postcode": "N1", "vibe": "Arquitectura georgiana y cafés"},
+    "lea bridge": {"lat": 51.5662, "lon": -0.0365, "ring": 1, "score": 8.4, "postcode": "E10", "vibe": "Junto a los marshes y Clapton"},
+    "spitalfields": {"lat": 51.5194, "lon": -0.0754, "ring": 1, "score": 8.5, "postcode": "E1", "vibe": "Brick Lane y edificios históricos"},
     "upper clapton": {"lat": 51.5655, "lon": -0.0585, "ring": 1, "score": 8.6, "postcode": "E5", "vibe": "Casas victorianas, cerca de Stokey"},
     "stamford hill": {"lat": 51.5745, "lon": -0.0760, "ring": 1, "score": 8.0, "postcode": "N16", "vibe": "Norte de N16, pisos amplios"},
     "manor house": {"lat": 51.5707, "lon": -0.0961, "ring": 1, "score": 8.3, "postcode": "N4", "vibe": "Piccadilly Line + Finsbury Park"},
@@ -52,7 +64,9 @@ AREAS: Dict[str, dict] = {
 
     # RING 2 — ANILLO 2 (más metros y encanto real en 1-bed)
     "walthamstow": {"lat": 51.5830, "lon": -0.0195, "ring": 2, "score": 7.6, "postcode": "E17", "vibe": "Creativo, 10 min a Hackney Downs"},
+    "walthamstow village": {"lat": 51.5835, "lon": -0.0132, "ring": 2, "score": 8.1, "postcode": "E17", "vibe": "Encanto de pueblo dentro de Londres"},
     "blackhorse road": {"lat": 51.5867, "lon": -0.0417, "ring": 2, "score": 7.4, "postcode": "E17", "vibe": "Wetlands + Victoria Line"},
+    "tottenham hale": {"lat": 51.5882, "lon": -0.0598, "ring": 2, "score": 7.0, "postcode": "N17", "vibe": "Victoria Line + canal y marshes"},
     "harringay": {"lat": 51.5775, "lon": -0.1000, "ring": 2, "score": 7.5, "postcode": "N4", "vibe": "Harringay Ladder victoriano"},
     "green lanes": {"lat": 51.5790, "lon": -0.0990, "ring": 2, "score": 7.4, "postcode": "N4", "vibe": "Gastronomía y casas de época"},
     "seven sisters": {"lat": 51.5822, "lon": -0.0749, "ring": 2, "score": 7.1, "postcode": "N15", "vibe": "Victoria Line, conversiones amplias"},
@@ -219,38 +233,101 @@ def resolve_location(
 
 def get_portal_search_links(max_rent: int = 1450) -> list:
     """
-    Pre-configured search links covering Hackney + Ring 1 + Ring 2 so Julio can
-    activate Instant Email Alerts on all 5 major UK portals in 3 minutes.
+    Pre-configured search links covering both major UK portals (for instant alerts)
+    AND niche/alternative creative, warehouse, and architecture-led Hackney sources.
     """
     return [
+        # ── Portales principales ──
         {
             "portal": "OpenRent",
-            "tag": "Prioridad #1 (Particulares)",
+            "category": "mainstream",
+            "tag": "Prioridad #1 · Particulares",
             "description": "Trato directo con propietarios en Hackney + anillo (radio 4 millas, hasta £" + str(max_rent) + ", sin house shares).",
             "url": f"https://www.openrent.co.uk/properties-to-rent/hackney-london?term=Hackney,%20London&area=4&prices_max={max_rent}&bedrooms_min=0&bedrooms_max=1&isLive=true&acceptHouseShares=false",
         },
         {
             "portal": "Rightmove",
-            "tag": "Mayor volumen",
-            "description": "Hackney + 3 millas (incluye Anillo 1 y 2), 1-bed & studios, solo propiedades completas.",
+            "category": "mainstream",
+            "tag": "Auto-sync en vivo · Volumen",
+            "description": "Hackney + 3 millas (REGION^87508), 1-bed & studios, solo propiedades completas.",
             "url": f"https://www.rightmove.co.uk/property-to-rent/find.html?searchLocation=Hackney&useLocationIdentifier=true&locationIdentifier=REGION%5E87508&radius=3.0&maxPrice={max_rent}&maxBedrooms=1&propertyTypes=flat&dontShow=houseShare%2Cretirement%2Cstudent&sortType=6",
         },
         {
+            "portal": "OnTheMarket",
+            "category": "mainstream",
+            "tag": "Auto-sync en vivo · 24h antes",
+            "description": "Muchas agencias locales de East London publican aquí 24h antes que en Rightmove.",
+            "url": f"https://www.onthemarket.com/to-rent/flats-apartments/hackney/?max-bedrooms=1&max-price={max_rent}&radius=3.0&shared=false&student=false&view=grid",
+        },
+        {
             "portal": "Zoopla",
+            "category": "mainstream",
             "tag": "Alertas rápidas",
             "description": "Hackney + 3 millas, pisos y estudios hasta £" + str(max_rent) + "/mes excluyendo compartidos.",
             "url": f"https://www.zoopla.co.uk/to-rent/flats/hackney/?beds_max=1&price_frequency=per_month&price_max={max_rent}&radius=3&is_shared_accommodation=false&is_student_accommodation=false&results_sort=newest_listings",
         },
         {
-            "portal": "OnTheMarket",
-            "tag": "Exclusivas 24h antes",
-            "description": "Muchas agencias locales publican aquí 24h antes que en Rightmove.",
-            "url": f"https://www.onthemarket.com/to-rent/flats-apartments/hackney/?max-bedrooms=1&max-price={max_rent}&radius=3.0&shared=false&student=false&view=grid",
-        },
-        {
             "portal": "SpareRoom (Whole Flats)",
+            "category": "mainstream",
             "tag": "Joyas ocultas",
             "description": "Sección de pisos/estudios enteros (no habitaciones) en East & North-East London.",
             "url": f"https://www.spareroom.co.uk/flatshare/?search_id=&mode=list&flatshare_type=offered&search=Hackney&miles_from_max=3&max_rent={max_rent}&per=pcm&showme_1beds=Y",
+        },
+        # ── Alternativos y de nicho (Hackney / Creative / Warehouse) ──
+        {
+            "portal": "Hackney Wick Spaces (Ohana)",
+            "category": "nicho",
+            "tag": "Nicho · Comunidad creativa",
+            "description": "Sublets, estudios y espacios creativos en la comunidad de Hackney Wick y el canal.",
+            "url": "https://liveohana.ai/",
+        },
+        {
+            "portal": "London Live Work",
+            "category": "nicho",
+            "tag": "Nicho · Live-Work & Lofts",
+            "description": "Especialistas en naves, Peanut Factory, Fish Island y unidades live/work con carisma industrial.",
+            "url": "https://www.londonlivework.co.uk/",
+        },
+        {
+            "portal": "Vibe Warehouses",
+            "category": "nicho",
+            "tag": "Nicho · Warehouses E9/E3",
+            "description": "Conversiones industriales, techos altos y espacios abiertos en Hackney Wick, Homerton y Bow.",
+            "url": "https://www.vibewarehouses.co.uk/",
+        },
+        {
+            "portal": "Unique Property Company",
+            "category": "nicho",
+            "tag": "Nicho · Arquitectura singular",
+            "description": "Agencia boutique centrada en lofts, brutalismo, estudios de artista y pisos poco convencionales.",
+            "url": "https://www.uniquepropertycompany.co.uk/",
+        },
+        {
+            "portal": "Brickworks London",
+            "category": "nicho",
+            "tag": "Nicho · East London indie",
+            "description": "Agencia independiente y ética en Hackney centrada en casas con personalidad y buen diseño.",
+            "url": "https://www.withbrickworks.com/",
+        },
+        {
+            "portal": "The Modern House / Inigo",
+            "category": "nicho",
+            "tag": "Nicho · Diseño y época",
+            "description": "Viviendas curadas por arquitectos y conversiones victorianas/georgianas en Hackney.",
+            "url": "https://www.themodernhouse.com/",
+        },
+        {
+            "portal": "SpareRoom (Warehouses)",
+            "category": "nicho",
+            "tag": "Nicho · Comunidad Loft",
+            "description": "Búsqueda filtrada por palabra clave 'warehouse' en Hackney Wick y Manor House.",
+            "url": "https://www.spareroom.co.uk/flatshare/?search=Hackney+Wick&keyword=warehouse&per=pcm",
+        },
+        {
+            "portal": "Gumtree Hackney (Directo)",
+            "category": "nicho",
+            "tag": "Nicho · Fuera de agencia",
+            "description": "Propietarios independientes, estudios creativos y live-work directos en E8 / E9 / N16.",
+            "url": f"https://www.gumtree.com/property-to-rent/london/hackney?max_price={max_rent}",
         },
     ]

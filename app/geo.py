@@ -269,24 +269,24 @@ def get_portal_search_links(max_rent: int = 1450) -> list:
         {
             "portal": "SpareRoom (Whole Flats)",
             "category": "mainstream",
-            "tag": "Joyas ocultas",
+            "tag": "Auto-sync en vivo · Joyas ocultas",
             "description": "Sección de pisos/estudios enteros (no habitaciones) en East & North-East London.",
             "url": f"https://www.spareroom.co.uk/flatshare/?search_id=&mode=list&flatshare_type=offered&search=Hackney&miles_from_max=3&max_rent={max_rent}&per=pcm&showme_1beds=Y",
         },
         # ── Alternativos y de nicho (Hackney / Creative / Warehouse) ──
         {
-            "portal": "Hackney Wick Spaces (Ohana)",
-            "category": "nicho",
-            "tag": "Nicho · Comunidad creativa",
-            "description": "Sublets, estudios y espacios creativos en la comunidad de Hackney Wick y el canal.",
-            "url": "https://liveohana.ai/",
-        },
-        {
             "portal": "London Live Work",
             "category": "nicho",
-            "tag": "Nicho · Live-Work & Lofts",
+            "tag": "Auto-sync en vivo · Live-Work & Lofts",
             "description": "Especialistas en naves, Peanut Factory, Fish Island y unidades live/work con carisma industrial.",
             "url": "https://www.londonlivework.co.uk/",
+        },
+        {
+            "portal": "Gumtree Hackney (Directo)",
+            "category": "nicho",
+            "tag": "Auto-sync en vivo · Fuera de agencia",
+            "description": "Propietarios independientes, estudios creativos y live-work directos en E8 / E9 / N16.",
+            "url": f"https://www.gumtree.com/property-to-rent/london/hackney?max_price={max_rent}",
         },
         {
             "portal": "Vibe Warehouses",
@@ -324,10 +324,10 @@ def get_portal_search_links(max_rent: int = 1450) -> list:
             "url": "https://www.spareroom.co.uk/flatshare/?search=Hackney+Wick&keyword=warehouse&per=pcm",
         },
         {
-            "portal": "Gumtree Hackney (Directo)",
+            "portal": "Hackney Wick Spaces (Ohana)",
             "category": "nicho",
-            "tag": "Nicho · Fuera de agencia",
-            "description": "Propietarios independientes, estudios creativos y live-work directos en E8 / E9 / N16.",
-            "url": f"https://www.gumtree.com/property-to-rent/london/hackney?max_price={max_rent}",
+            "tag": "Enlace directo · Comunidad creativa",
+            "description": "Sublets, estudios y espacios creativos en la comunidad de Hackney Wick y el canal (requiere cuenta Ohana).",
+            "url": "https://liveohana.ai/",
         },
     ]

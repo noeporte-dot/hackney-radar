@@ -329,10 +329,7 @@ async function loadPortals() {
         <p class="muted" style="margin:0;flex:1;">${escapeHtml(p.description)}</p>
         <a class="btn btn-primary btn-sm" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">Abrir ${escapeHtml(p.portal)} ↗</a>
       </div>`;
-    const main = portals.filter((p) => p.category !== "nicho");
-    const niche = portals.filter((p) => p.category === "nicho");
-    if ($("portalsMainGrid")) $("portalsMainGrid").innerHTML = main.map(renderCard).join("");
-    if ($("portalsNicheGrid")) $("portalsNicheGrid").innerHTML = niche.map(renderCard).join("");
+    if ($("portalsGrid")) $("portalsGrid").innerHTML = portals.map(renderCard).join("");
   } catch (err) {
     showToast(err.message);
   }

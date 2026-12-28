@@ -20,7 +20,7 @@ JUNK_PATTERNS: List[Tuple[str, str]] = [
     (r"\b(short\s*let|short\s+term\s+let|holiday\s+let|nightly\s+rate|serviced\s+apartment|monday\s+to\s+friday|mon-?fri\s+only)\b", "Alquiler de corta estancia / Mon-Fri"),
     (r"\b(lodger|live-?in\s+landlord)\b", "Propietario viviendo dentro (lodger)"),
     (r"\b(retirement|over\s+55s?|over\s+60s?|sheltered\s+housing)\b", "Vivienda para mayores / retirement"),
-    (r"\b(parking\s+space|garage\s+to\s+rent|storage\s+unit|office\s+space|commercial\s+unit)\b", "No es vivienda"),
+    (r"\b(parking\s+space|garage\s+to\s+rent|storage\s+unit|office\s+space|commercial\s+unit|photography\s+studio\s+hire|per\s+hour|hourly\s+hire|desk\s+space|co-?working|rooms?\s+near\s+victoria\s+park|stoke-?on-?trent)\b", "No es vivienda residencial completa"),
 ]
 
 # Positive charm signals (pattern, weight, human label)

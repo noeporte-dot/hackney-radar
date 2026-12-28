@@ -148,6 +148,36 @@
           </div>
 
           <div class="filter-group">
+            <label>Barrio / Micro-zona</label>
+            <div class="pill-row" id="filterAreaPills">
+              <button class="pill active" data-val="all">Todos</button>
+              <button class="pill" data-val="Stoke Newington">Stoke Newington</button>
+              <button class="pill" data-val="Clapton">Clapton</button>
+              <button class="pill" data-val="Dalston">Dalston</button>
+              <button class="pill" data-val="Hackney Wick">Hackney Wick</button>
+              <button class="pill" data-val="Leyton">Leyton</button>
+              <button class="pill" data-val="Walthamstow">Walthamstow</button>
+              <button class="pill" data-val="Bethnal Green">Bethnal Green</button>
+              <button class="pill" data-val="Finsbury Park">Finsbury Park</button>
+              <button class="pill" data-val="Highbury">Highbury</button>
+              <button class="pill" data-val="Seven Sisters">Seven Sisters</button>
+              <button class="pill" data-val="Stratford">Stratford</button>
+              <button class="pill" data-val="Forest Gate">Forest Gate</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <label>Portal / Fuente</label>
+            <div class="pill-row" id="filterPortal">
+              <button class="pill active" data-val="all">Todos</button>
+              <button class="pill" data-val="Rightmove">Rightmove</button>
+              <button class="pill" data-val="OnTheMarket">OnTheMarket</button>
+              <button class="pill" data-val="OpenRent">OpenRent</button>
+              <button class="pill" data-val="SpareRoom">SpareRoom</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
             <label>Suelo de madera</label>
             <div class="pill-row" id="filterWood">
               <button class="pill active" data-val="0">Todos</button>
@@ -176,13 +206,15 @@
     <!-- PORTALS SETUP VIEW -->
     <section id="viewPortals" class="hidden">
       <div class="info-card">
-        <h2>Activar alertas instantáneas en 3 minutos (cero bloqueos)</h2>
+        <h2>Portales principales + fuentes alternativas de nicho</h2>
         <p class="muted">
-          Los portales británicos bloquean el scraping directo, pero envían <strong>emails instantáneos</strong> en cuanto sale un piso.
-          Abre estos 5 enlaces pre-configurados (Hackney + Anillos 1 y 2, solo propiedades completas, hasta £1,450/mes) y activa
-          <strong>Instant Email Alerts</strong> apuntando al correo que conectes en la pestaña <em>Email y Automatización</em>.
+          <strong>Rightmove</strong> y <strong>OnTheMarket</strong> se sincronizan automáticamente en vivo.
+          Abajo tienes también los <strong>portales alternativos y de nicho</strong> (Hackney Wick Spaces, London Live Work, Vibe Warehouses, Unique Property, Brickworks, The Modern House y Gumtree directo) para encontrar espacios con carisma que no salen en los portales masivos.
         </p>
-        <div id="portalsGrid" class="portals-grid"></div>
+        <h3 style="margin-top:20px;">Portales principales</h3>
+        <div id="portalsMainGrid" class="portals-grid"></div>
+        <h3 style="margin-top:28px;">Alternativos y de nicho (creative / warehouse / indie)</h3>
+        <div id="portalsNicheGrid" class="portals-grid"></div>
       </div>
     </section>
 

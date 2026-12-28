@@ -401,10 +401,15 @@ body::before {
 .dot-r2 { background: var(--cobalt); }
 
 .map-box {
-  height: 316px;
+  height: 100%;
+  min-height: 360px;
   overflow: hidden;
   background: var(--stone);
   border: 1px solid var(--ink);
+}
+.map-panel {
+  display: flex;
+  flex-direction: column;
 }
 .map-box .leaflet-tile-pane {
   filter: grayscale(0.68) sepia(0.24) contrast(1.04) brightness(0.99);

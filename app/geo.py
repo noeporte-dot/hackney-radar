@@ -324,6 +324,13 @@ def get_portal_search_links(max_rent: int = 1450) -> list:
             "url": "https://www.spareroom.co.uk/flatshare/?search=Hackney+Wick&keyword=warehouse&per=pcm",
         },
         {
+            "portal": "Share to Buy (London Living Rent)",
+            "category": "nicho",
+            "tag": "Enlace directo · Alquiler protegido",
+            "description": "London Living Rent e Intermediate Rent en Hackney y East London (protección Cloudflare: pegar en + analizar).",
+            "url": "https://www.sharetobuy.com/properties/?location=Hackney",
+        },
+        {
             "portal": "Hackney Wick Spaces (Ohana)",
             "category": "nicho",
             "tag": "Enlace directo · Comunidad creativa",

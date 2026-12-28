@@ -197,6 +197,8 @@ def make_handler(db: RadarDB):
                 max_price_val = qs.get("max_price", [None])[0]
                 max_price_int = int(max_price_val) if max_price_val and max_price_val.isdigit() else None
                 sort_param = qs.get("sort", ["score"])[0]
+                area_param = qs.get("area", ["all"])[0]
+                portal_param = qs.get("portal", ["all"])[0]
                 listings = db.list_listings(
                     include_rejected=qs.get("include_rejected", ["0"])[0] == "1",
                     only_rejected=qs.get("only_rejected", ["0"])[0] == "1",
@@ -206,6 +208,8 @@ def make_handler(db: RadarDB):
                     max_price=max_price_int,
                     only_important=qs.get("only_important", ["0"])[0] == "1",
                     only_wood_floor=qs.get("wood_floor", ["0"])[0] == "1",
+                    area=area_param,
+                    portal=portal_param,
                     sort_by="score" if sort_param == "samer" else sort_param,
                 )
                 for item in listings:

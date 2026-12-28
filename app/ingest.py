@@ -21,6 +21,9 @@ PORTAL_DOMAINS = [
     ("zoopla.co.uk", "Zoopla"),
     ("onthemarket.com", "OnTheMarket"),
     ("spareroom.co.uk", "SpareRoom"),
+    ("sharetobuy.com", "Share to Buy"),
+    ("londonlivework.co.uk", "London Live Work"),
+    ("gumtree.com", "Gumtree"),
 ]
 
 LISTING_URL_PATTERNS = [
@@ -29,6 +32,7 @@ LISTING_URL_PATTERNS = [
     re.compile(r"https?://(?:www\.)?openrent\.co\.uk/property-to-rent/[^\s\"'<>]+", re.I),
     re.compile(r"https?://(?:www\.)?onthemarket\.com/details/[0-9]+[^\s\"'<>]*", re.I),
     re.compile(r"https?://(?:www\.)?spareroom\.co\.uk/flatshare/flatshare_detail\.pl\?[^\s\"'<>]+", re.I),
+    re.compile(r"https?://(?:www\.)?sharetobuy\.com/properties/[0-9]+[^\s\"'<>]*", re.I),
 ]
 
 GENERIC_URL_RE = re.compile(r"https?://[^\s\"'<>]+", re.I)

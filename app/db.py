@@ -259,6 +259,8 @@ class RadarDB:
         max_price: Optional[int] = None,
         only_important: bool = False,
         only_wood_floor: bool = False,
+        area: Optional[str] = None,
+        portal: Optional[str] = None,
         sort_by: str = "score",
     ) -> List[dict]:
         clauses = []
@@ -285,6 +287,13 @@ class RadarDB:
             clauses.append("is_important = 1")
         if only_wood_floor:
             clauses.append("has_wood_floor = 1")
+        if area and area != "all":
+            clauses.append("(LOWER(area) LIKE ? OR LOWER(title) LIKE ? OR LOWER(postcode) LIKE ?)")
+            pat = f"%{area.strip().lower()}%"
+            params.extend([pat, pat, pat])
+        if portal and portal != "all":
+            clauses.append("LOWER(portal) = ?")
+            params.append(portal.strip().lower())
 
         where_sql = ("WHERE " + " AND ".join(clauses)) if clauses else ""
         order_map = {
